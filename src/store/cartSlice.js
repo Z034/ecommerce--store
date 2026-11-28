@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { deleteProduct, updateProduct } from "./productsSlice";
 
 const cartSlice = createSlice({
   name: "cart",
@@ -32,6 +33,16 @@ const cartSlice = createSlice({
     clearCart(state) {
       state.items = [];
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(deleteProduct.fulfilled, (state, action) => {
+        state.items = state.items.filter((i) => i._id !== action.payload);
+      })
+      .addCase(updateProduct.fulfilled, (state, action) => {
+        const item = state.items.find((i) => i._id === action.payload._id);
+        if (item) Object.assign(item, action.payload);
+      });
   },
 });
 

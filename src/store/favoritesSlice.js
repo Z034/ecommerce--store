@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { deleteProduct } from "./productsSlice";
 
 const favoritesSlice = createSlice({
   name: "favorites",
@@ -12,6 +13,11 @@ const favoritesSlice = createSlice({
         state.ids.push(id);
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(deleteProduct.fulfilled, (state, action) => {
+      state.ids = state.ids.filter((x) => x !== action.payload);
+    });
   },
 });
 

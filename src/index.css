@@ -839,3 +839,130 @@ body::after {
   opacity: 0.6;
   cursor: wait;
 }
+
+
+
+/* ---------- CRUD ---------- */
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--yellow);
+  color: var(--night);
+  border: none;
+  font-family: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-add:hover {
+  background: #ffd75a;
+}
+
+.admin-actions {
+  position: absolute;
+  top: 28px;
+  left: calc(12% + 6px);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.admin-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(5, 14, 36, 0.88);
+  border: 1px solid var(--yellow);
+  color: var(--yellow);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.admin-actions button:hover {
+  background: var(--yellow);
+  color: var(--night);
+}
+
+.admin-actions button.danger {
+  border-color: #e8695a;
+  color: #e8695a;
+}
+
+.admin-actions button.danger:hover {
+  background: #e8695a;
+  color: var(--night);
+}
+
+.add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add:disabled:hover {
+  color: var(--cream);
+  padding-left: 0;
+}
+
+.modal.wide {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.form-grid .span-2 {
+  grid-column: span 2;
+}
+
+.auth-form textarea {
+  width: 100%;
+  padding: 11px 12px;
+  background: rgba(245, 236, 208, 0.08);
+  border: 1px solid rgba(245, 236, 208, 0.3);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  outline: none;
+}
+
+.auth-form textarea:focus {
+  border-color: var(--yellow);
+}
+
+.form-preview {
+  display: block;
+  width: 90px;
+  height: 108px;
+  margin-top: 16px;
+  object-fit: cover;
+  border: 3px solid #b8860b;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .span-2 {
+    grid-column: span 1;
+  }
+}
