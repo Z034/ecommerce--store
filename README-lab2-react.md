@@ -135,4 +135,4 @@ ecommerce-store/
 
 ## Backend
 
-The REST API (Node.js, Express, MongoDB, JWT, OAuth 2.0, rate limiting) is in the `backend` folder
+The REST API (Node.js, Express, MongoDB, JWT, OAuth 2.0, rate limiting) is in the [`backend`](backend) folder
