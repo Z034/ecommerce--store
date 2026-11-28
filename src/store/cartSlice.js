@@ -6,7 +6,7 @@ const cartSlice = createSlice({
   reducers: {
     addToCart(state, action) {
       const product = action.payload;
-      const existing = state.items.find((i) => i.id === product.id);
+      const existing = state.items.find((i) => i._id === product._id);
       if (existing) {
         existing.quantity += 1;
       } else {
@@ -14,19 +14,19 @@ const cartSlice = createSlice({
       }
     },
     removeFromCart(state, action) {
-      state.items = state.items.filter((i) => i.id !== action.payload);
+      state.items = state.items.filter((i) => i._id !== action.payload);
     },
     increaseQuantity(state, action) {
-      const item = state.items.find((i) => i.id === action.payload);
+      const item = state.items.find((i) => i._id === action.payload);
       if (item) item.quantity += 1;
     },
     decreaseQuantity(state, action) {
-      const item = state.items.find((i) => i.id === action.payload);
+      const item = state.items.find((i) => i._id === action.payload);
       if (!item) return;
       if (item.quantity > 1) {
         item.quantity -= 1;
       } else {
-        state.items = state.items.filter((i) => i.id !== action.payload);
+        state.items = state.items.filter((i) => i._id !== action.payload);
       }
     },
     clearCart(state) {
@@ -43,7 +43,6 @@ export const {
   clearCart,
 } = cartSlice.actions;
 
-// selectors
 export const selectCartItems = (state) => state.cart.items;
 export const selectCartCount = (state) =>
   state.cart.items.reduce((sum, i) => sum + i.quantity, 0);

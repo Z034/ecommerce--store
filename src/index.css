@@ -695,3 +695,35 @@ body::after {
 .sort:focus {
   border-color: var(--yellow);
 }
+
+
+/* ---------- loading and error states ---------- */
+.state-msg {
+  text-align: center;
+  padding: 80px 20px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.state-msg.error {
+  font-style: normal;
+  opacity: 1;
+  color: #f0b3a5;
+}
+
+.state-msg button {
+  margin-top: 14px;
+  padding: 10px 26px;
+  background: var(--yellow);
+  color: var(--night);
+  border: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.state-msg button:hover {
+  background: #ffd75a;
+}

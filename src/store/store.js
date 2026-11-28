@@ -1,8 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "./cartSlice";
 import favoritesReducer from "./favoritesSlice";
+import productsReducer from "./productsSlice";
 
-const STORAGE_KEY = "starry-gallery-state";
+const STORAGE_KEY = "starry-gallery-state-v2";
 
 function loadState() {
   try {
@@ -17,14 +18,16 @@ export const store = configureStore({
   reducer: {
     cart: cartReducer,
     favorites: favoritesReducer,
+    products: productsReducer,
   },
   preloadedState: loadState(),
 });
 
 store.subscribe(() => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store.getState()));
+    const { cart, favorites } = store.getState();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart, favorites }));
   } catch {
-    // storage full or blocked: ignore, the app still works
+    // storage blocked: the app still works
   }
 });

@@ -1,5 +1,6 @@
-import { useState } from "react";
-import products from "./data/products";
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { fetchProducts } from "./store/productsSlice";
 import StarField from "./components/StarField";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
@@ -9,8 +10,13 @@ import Footer from "./components/Footer";
 import Cart from "./components/Cart";
 
 function App() {
+  const dispatch = useDispatch();
   const [search, setSearch] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchProducts());
+  }, [dispatch]);
 
   return (
     <>
@@ -23,7 +29,7 @@ function App() {
         />
         <Hero />
         <main className="container">
-          <ProductList products={products} search={search} />
+          <ProductList search={search} />
           <Features />
         </main>
         <Footer />

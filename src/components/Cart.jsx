@@ -49,12 +49,12 @@ function Cart({ open, onClose }) {
           <>
             <ul className="cart-list">
               {items.map((item) => (
-                <li key={item.id} className="cart-item">
-                  <img src={item.image} alt={item.title} />
+                <li key={item._id} className="cart-item">
+                  <img src={item.imageUrl} alt={item.name} />
 
                   <div className="cart-item-info">
-                    <span className="artist">{item.artist}</span>
-                    <h4>{item.title}</h4>
+                    <span className="artist">{item.artist || item.category}</span>
+                    <h4>{item.name}</h4>
                     <p className="cart-price">
                       {(item.price * item.quantity).toLocaleString("fr-FR")} DA
                     </p>
@@ -62,14 +62,14 @@ function Cart({ open, onClose }) {
                     <div className="qty">
                       <button
                         aria-label="Decrease quantity"
-                        onClick={() => dispatch(decreaseQuantity(item.id))}
+                        onClick={() => dispatch(decreaseQuantity(item._id))}
                       >
                         <Minus size={14} />
                       </button>
                       <span>{item.quantity}</span>
                       <button
                         aria-label="Increase quantity"
-                        onClick={() => dispatch(increaseQuantity(item.id))}
+                        onClick={() => dispatch(increaseQuantity(item._id))}
                       >
                         <Plus size={14} />
                       </button>
@@ -79,7 +79,7 @@ function Cart({ open, onClose }) {
                   <button
                     className="remove"
                     aria-label="Remove from cart"
-                    onClick={() => dispatch(removeFromCart(item.id))}
+                    onClick={() => dispatch(removeFromCart(item._id))}
                   >
                     <Trash2 size={18} />
                   </button>

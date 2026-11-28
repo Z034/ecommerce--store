@@ -1,7 +1,19 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import ProductCard from "./ProductCard";
+import {
+  fetchProducts,
+  selectProducts,
+  selectProductsStatus,
+  selectProductsError,
+} from "../store/productsSlice";
 
-function ProductList({ products, search }) {
+function ProductList({ search }) {
+  const dispatch = useDispatch();
+  const products = useSelector(selectProducts);
+  const status = useSelector(selectProductsStatus);
+  const error = useSelector(selectProductsError);
+
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("default");
 
@@ -12,17 +24,36 @@ function ProductList({ products, search }) {
     const matchCat = category === "All" || p.category === category;
     const matchSearch =
       q === "" ||
-      p.title.toLowerCase().includes(q) ||
-      p.artist.toLowerCase().includes(q);
+      p.name.toLowerCase().includes(q) ||
+      (p.artist || "").toLowerCase().includes(q);
     return matchCat && matchSearch;
   });
 
   const visible = [...filtered].sort((a, b) => {
     if (sort === "low") return a.price - b.price;
     if (sort === "high") return b.price - a.price;
-    if (sort === "az") return a.title.localeCompare(b.title);
+    if (sort === "az") return a.name.localeCompare(b.name);
     return 0;
   });
+
+  if (status === "failed") {
+    return (
+      <section className="collection" id="collection">
+        <div className="state-msg error">
+          <p>{error}</p>
+          <button onClick={() => dispatch(fetchProducts())}>Try again</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (status === "idle" || (status === "loading" && products.length === 0)) {
+    return (
+      <section className="collection" id="collection">
+        <p className="state-msg">Loading the collection...</p>
+      </section>
+    );
+  }
 
   return (
     <section className="collection" id="collection">
@@ -57,7 +88,7 @@ function ProductList({ products, search }) {
       ) : (
         <div className="grid">
           {visible.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p._id} product={p} />
           ))}
         </div>
       )}
