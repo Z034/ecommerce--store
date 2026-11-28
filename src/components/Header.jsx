@@ -37,6 +37,10 @@ function Header({ search, onSearch, onOpenCart, onOpenAuth }) {
           <Heart size={20} />
           {favCount > 0 && <span className="count">{favCount}</span>}
         </button>
+        <button className="icon-btn" aria-label="Cart" onClick={onOpenCart}>
+          <ShoppingBag size={20} />
+          <span className="count plain">({cartCount})</span>
+        </button>
 
         {user ? (
           <div className="user-chip">
@@ -54,11 +58,6 @@ function Header({ search, onSearch, onOpenCart, onOpenAuth }) {
             <User size={20} />
           </button>
         )}
-
-        <button className="icon-btn" aria-label="Cart" onClick={onOpenCart}>
-          <ShoppingBag size={20} />
-          <span className="count plain">({cartCount})</span>
-        </button>
       </div>
     </header>
   );
