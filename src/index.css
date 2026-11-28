@@ -727,3 +727,115 @@ body::after {
 .state-msg button:hover {
   background: #ffd75a;
 }
+
+
+/* ---------- auth ---------- */
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--cream);
+}
+
+.user-chip span {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 8, 20, 0.75);
+  z-index: 60;
+}
+
+.modal {
+  width: min(420px, 100%);
+  padding: 28px;
+  background: var(--deep);
+  border: 1px solid rgba(244, 196, 48, 0.45);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+.auth-form label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 11px 12px;
+  background: rgba(245, 236, 208, 0.08);
+  border: 1px solid rgba(245, 236, 208, 0.3);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.auth-form input:focus {
+  border-color: var(--yellow);
+}
+
+.auth-error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  background: rgba(232, 105, 90, 0.12);
+  border: 1px solid rgba(232, 105, 90, 0.5);
+  color: #f0b3a5;
+  font-size: 0.82rem;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  background: var(--yellow);
+  color: var(--night);
+  border: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-submit:hover {
+  background: #ffd75a;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

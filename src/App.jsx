@@ -8,11 +8,13 @@ import ProductList from "./components/ProductList";
 import Features from "./components/Features";
 import Footer from "./components/Footer";
 import Cart from "./components/Cart";
+import AuthModal from "./components/AuthModal";
 
 function App() {
   const dispatch = useDispatch();
   const [search, setSearch] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
     dispatch(fetchProducts());
@@ -26,6 +28,7 @@ function App() {
           search={search}
           onSearch={setSearch}
           onOpenCart={() => setCartOpen(true)}
+          onOpenAuth={() => setAuthOpen(true)}
         />
         <Hero />
         <main className="container">
@@ -35,6 +38,7 @@ function App() {
         <Footer />
       </div>
       <Cart open={cartOpen} onClose={() => setCartOpen(false)} />
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "./cartSlice";
 import favoritesReducer from "./favoritesSlice";
 import productsReducer from "./productsSlice";
+import authReducer from "./authSlice";
 
 const STORAGE_KEY = "starry-gallery-state-v2";
 
@@ -19,6 +20,7 @@ export const store = configureStore({
     cart: cartReducer,
     favorites: favoritesReducer,
     products: productsReducer,
+    auth: authReducer,
   },
   preloadedState: loadState(),
 });
