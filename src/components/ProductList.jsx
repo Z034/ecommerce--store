@@ -58,7 +58,11 @@ function ProductList({ search }) {
   if (status === "idle" || (status === "loading" && products.length === 0)) {
     return (
       <section className="collection" id="collection">
-        <p className="state-msg">Loading the collection...</p>
+        <div className="grid" aria-busy="true" aria-label="Loading the collection">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="skeleton-card" />
+          ))}
+        </div>
       </section>
     );
   }

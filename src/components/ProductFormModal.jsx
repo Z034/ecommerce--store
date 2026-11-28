@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { X } from "lucide-react";
 import { createProduct, updateProduct } from "../store/productsSlice";
+import { showNotice } from "../store/uiSlice";
+
 
 const emptyForm = {
   name: "",
@@ -89,8 +91,14 @@ function ProductFormModal({ product, categories, onClose }) {
         await dispatch(
           updateProduct({ id: product._id, data: payload })
         ).unwrap();
+        dispatch(
+          showNotice({ message: `"${payload.name}" was updated`, type: "success" })
+        );
       } else {
         await dispatch(createProduct(payload)).unwrap();
+        dispatch(
+          showNotice({ message: `"${payload.name}" was added`, type: "success" })
+        );
       }
       onClose();
     } catch (message) {

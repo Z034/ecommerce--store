@@ -3,6 +3,7 @@ import cartReducer from "./cartSlice";
 import favoritesReducer from "./favoritesSlice";
 import productsReducer from "./productsSlice";
 import authReducer from "./authSlice";
+import uiReducer from "./uiSlice";
 
 const STORAGE_KEY = "starry-gallery-state-v2";
 
@@ -21,6 +22,7 @@ export const store = configureStore({
     favorites: favoritesReducer,
     products: productsReducer,
     auth: authReducer,
+    ui: uiReducer,
   },
   preloadedState: loadState(),
 });

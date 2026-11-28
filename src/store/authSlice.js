@@ -6,6 +6,8 @@ import {
   clearToken,
   getToken,
 } from "../api/client";
+import { showNotice } from "./uiSlice";
+
 
 const USER_KEY = "starry-user";
 
@@ -57,14 +59,30 @@ export const register = createAsyncThunk(
   }
 );
 
-export const logout = () => (dispatch) => {
+const clearSession = () => {
   clearToken();
   try {
     localStorage.removeItem(USER_KEY);
   } catch {
     // ignore
   }
+};
+
+export const logout = () => (dispatch) => {
+  clearSession();
   dispatch(loggedOut());
+};
+
+export const sessionExpired = () => (dispatch) => {
+  clearSession();
+  dispatch(loggedOut());
+  dispatch(
+    showNotice({
+      message: "Your session has expired. Please sign in again.",
+      type: "error",
+      action: "signin",
+    })
+  );
 };
 
 const authSlice = createSlice({

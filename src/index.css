@@ -966,3 +966,63 @@ body::after {
     grid-column: span 1;
   }
 }
+
+
+/* ---------- notice ---------- */
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 16px;
+  background: var(--deep);
+  border: 1px solid var(--yellow);
+  color: var(--cream);
+  font-size: 0.85rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  z-index: 80;
+}
+
+.notice.success {
+  border-color: #7bc58f;
+}
+
+.notice.error {
+  border-color: #e8695a;
+}
+
+.notice-link {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--yellow);
+  color: var(--yellow);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------- loading placeholders ---------- */
+.skeleton-card {
+  width: 76%;
+  margin: 20px auto;
+  aspect-ratio: 5 / 7;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 236, 208, 0.05),
+    rgba(245, 236, 208, 0.14),
+    rgba(245, 236, 208, 0.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border: 6px solid rgba(184, 134, 11, 0.45);
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}

@@ -4,6 +4,8 @@ import { addToCart } from "../store/cartSlice";
 import { toggleFavorite } from "../store/favoritesSlice";
 import { selectUser } from "../store/authSlice";
 import { deleteProduct } from "../store/productsSlice";
+import { showNotice } from "../store/uiSlice";
+
 
 function ProductCard({ product, onEdit }) {
   const dispatch = useDispatch();
@@ -21,8 +23,13 @@ function ProductCard({ product, onEdit }) {
     if (!window.confirm(`Delete "${product.name}" from the gallery?`)) return;
     try {
       await dispatch(deleteProduct(product._id)).unwrap();
+      dispatch(
+        showNotice({ message: `"${product.name}" was deleted`, type: "success" })
+      );
     } catch (message) {
-      alert(message);
+      const text = typeof message === "string" ? message : "Could not delete";
+      if (text.startsWith("Not authorized")) return;
+      dispatch(showNotice({ message: text, type: "error" }));
     }
   };
 

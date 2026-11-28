@@ -9,6 +9,7 @@ import Features from "./components/Features";
 import Footer from "./components/Footer";
 import Cart from "./components/Cart";
 import AuthModal from "./components/AuthModal";
+import Notice from "./components/Notice";
 
 function App() {
   const dispatch = useDispatch();
@@ -39,6 +40,7 @@ function App() {
       </div>
       <Cart open={cartOpen} onClose={() => setCartOpen(false)} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <Notice onSignIn={() => setAuthOpen(true)} />
     </>
   );
 }
