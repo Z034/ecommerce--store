@@ -6,9 +6,13 @@ import authRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import { apiLimiter } from "./middleware/rateLimiter.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use("/images", express.static(path.join(__dirname, "../public/images")));
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
   .split(",")
