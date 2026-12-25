@@ -23,3 +23,14 @@ export const getErrorMessage = (error) => {
 export const fetchProducts = () => api.get("/products").then((res) => res.data);
 
 export default api;
+
+export const setAuthToken = (token) => {
+  if (token) api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  else delete api.defaults.headers.common.Authorization;
+};
+
+export const loginRequest = async (email, password) =>
+  (await api.post("/auth/login", { email, password })).data;
+
+export const registerRequest = async (name, email, password) =>
+  (await api.post("/auth/register", { name, email, password })).data;
