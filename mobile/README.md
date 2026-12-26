@@ -1,6 +1,11 @@
-# Starry Gallery: Mobile App (TD-TP 5)
+# Starry Gallery: Mobile App (LAB 5)
 
-React Native (Expo) mobile version of the Starry Gallery art store, an online shop for reproductions of famous paintings. It reuses the same Express + MongoDB REST API built in TD-TP 3 and used by the web app in TD-TP 4.
+**Student:** SACI Zhour
+
+**GitHub repo:** https://github.com/Z034/ecommerce--store.git (the app is in the [`mobile`](/mobile) folder)
+
+
+React Native (Expo) mobile version of the Starry Gallery art store, an online shop for reproductions of famous paintings. It reuses the same Express + MongoDB REST API built in LAB 3 and used by the web app in LAB 4.
 
 ## Features
 - **Home:** hero banner and a grid of paintings in gold museum frames, loaded from the API (loading spinner, error message with a Retry button, pull-to-refresh)
