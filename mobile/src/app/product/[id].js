@@ -1,96 +1,134 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { fetchProducts, getErrorMessage } from "../../api";
-import { productImage } from "../../config";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { Feather, Ionicons } from "@expo/vector-icons";
+import { Divider, Eyebrow, Frame } from "../../components";
 import { useCart } from "../../CartContext";
+import { useFavorites } from "../../FavoritesContext";
+import { useProducts } from "../../ProductsContext";
+import { colors, fonts } from "../../theme";
+import { formatPrice } from "../../utils";
 
-export default function ProductDetails() {
+export default function Artwork() {
   const { id } = useLocalSearchParams();
-  const router = useRouter();
+  const { products, loading, error } = useProducts();
   const { addToCart } = useCart();
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { toggle, isSaved } = useFavorites();
+  const [added, setAdded] = useState(false);
+
+  const product = products.find((p) => p._id === id);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const all = await fetchProducts();
-        const found = all.find((p) => p._id === id);
-        if (!found) throw new Error("Painting not found.");
-        setProduct(found);
-      } catch (e) {
-        setError(e.message === "Painting not found." ? e.message : getErrorMessage(e));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [id]);
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1600);
+    return () => clearTimeout(t);
+  }, [added]);
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#f5c451" />
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={colors.gold} />
       </View>
     );
   }
-  if (error) {
+  if (error || !product) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.error}>{error}</Text>
+      <View style={s.center}>
+        <Text style={s.error}>{error || "Artwork not found."}</Text>
       </View>
     );
   }
+
+  const saved = isSaved(product._id);
+  const meta = [product.year, product.dimensions, product.category].filter(Boolean).join(" · ");
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16 }}>
-      <View style={styles.frame}>
-        <Image source={productImage(product)} style={styles.image} resizeMode="cover" />
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: 40 }}
+    >
+      <View style={s.stage}>
+        <Frame product={product} style={{ width: "58%" }} />
       </View>
-      <Text style={styles.name}>{product.name}</Text>
-      {product.artist ? <Text style={styles.artist}>{product.artist}</Text> : null}
-      {product.category ? <Text style={styles.category}>{product.category}</Text> : null}
-      <Text style={styles.price}>${product.price}</Text>
-      {product.description ? <Text style={styles.desc}>{product.description}</Text> : null}
 
-      <Pressable
-        style={styles.button}
-        onPress={() => {
-          addToCart(product);
-          Alert.alert("Added", `${product.name} was added to your cart.`);
-        }}
-      >
-        <Text style={styles.buttonText}>Add to cart</Text>
-      </Pressable>
-      <Pressable style={styles.buttonOutline} onPress={() => router.push("/cart")}>
-        <Text style={styles.buttonOutlineText}>Go to cart</Text>
-      </Pressable>
+      <Eyebrow>{product.artist || "Artist"}</Eyebrow>
+
+      <View style={{ gap: 8 }}>
+        <Text style={s.title}>{product.name}</Text>
+        {meta ? <Text style={s.meta}>{meta}</Text> : null}
+      </View>
+
+      <Text style={s.price}>{formatPrice(product.price)}</Text>
+
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Pressable
+          style={[s.addBtn, { flex: 1 }]}
+          onPress={() => {
+            addToCart(product);
+            setAdded(true);
+          }}
+        >
+          <Text style={s.addText}>{added ? "Added to bag" : "Add to bag"}</Text>
+          <Feather name={added ? "check" : "shopping-bag"} size={18} color={colors.onGold} />
+        </Pressable>
+        <Pressable style={s.saveBtn} onPress={() => toggle(product._id)}>
+          <Text style={s.saveText}>{saved ? "Saved" : "Save"}</Text>
+          <Ionicons
+            name={saved ? "heart" : "heart-outline"}
+            size={20}
+            color={saved ? colors.gold : colors.cream}
+          />
+        </Pressable>
+      </View>
+
+      <Divider />
+
+      {product.description ? <Text style={s.desc}>{product.description}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  error: { color: "#ff8080", textAlign: "center" },
-  frame: { borderWidth: 6, borderColor: "#c9a24a", padding: 4, backgroundColor: "#000" },
-  image: { width: "100%", aspectRatio: 1 },
-  name: { color: "#fff", fontSize: 24, fontWeight: "bold", marginTop: 16 },
-  artist: { color: "#9fb0d9", fontSize: 16, marginTop: 4 },
-  category: { color: "#9fb0d9", fontSize: 13, marginTop: 2 },
-  price: { color: "#f5c451", fontSize: 22, fontWeight: "bold", marginTop: 10 },
-  desc: { color: "#d6def5", fontSize: 15, lineHeight: 22, marginTop: 12 },
-  button: { backgroundColor: "#f5c451", padding: 14, borderRadius: 10, alignItems: "center", marginTop: 20 },
-  buttonText: { color: "#0b1437", fontWeight: "bold", fontSize: 16 },
-  buttonOutline: { borderWidth: 2, borderColor: "#f5c451", padding: 12, borderRadius: 10, alignItems: "center", marginTop: 10 },
-  buttonOutlineText: { color: "#f5c451", fontWeight: "bold", fontSize: 16 },
+const s = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    backgroundColor: colors.bg,
+  },
+  error: { color: colors.danger, fontFamily: fonts.sans, textAlign: "center" },
+  stage: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cardDeep,
+    borderRadius: 16,
+    paddingVertical: 36,
+    alignItems: "center",
+  },
+  title: { color: colors.cream, fontFamily: fonts.serif, fontSize: 42, lineHeight: 44 },
+  meta: { color: colors.text, fontFamily: fonts.sans, fontSize: 14 },
+  price: { color: colors.gold, fontFamily: fonts.serifBold, fontSize: 30 },
+  addBtn: {
+    backgroundColor: colors.gold,
+    borderRadius: 12,
+    paddingVertical: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  addText: { color: colors.onGold, fontFamily: fonts.sansMedium, fontSize: 15 },
+  saveBtn: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bar,
+    borderRadius: 12,
+    paddingVertical: 15,
+    paddingHorizontal: 22,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  saveText: { color: colors.cream, fontFamily: fonts.sansMedium, fontSize: 15 },
+  desc: { color: colors.text, fontFamily: fonts.sans, fontSize: 15, lineHeight: 23 },
 });

@@ -1,123 +1,108 @@
-import {
-  Alert,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { productImage } from "../config";
-import { useCart } from "../CartContext";
+import { Card, Divider, EmptyState, Frame, GoldButton, ScreenTitle } from "../components";
 import { useAuth } from "../AuthContext";
+import { useCart } from "../CartContext";
+import { colors, fonts } from "../theme";
+import { formatPrice } from "../utils";
 
-export default function CartScreen() {
-  const { items, changeQty, removeFromCart, clearCart, total } = useCart();
-  const { user } = useAuth();
+export default function Bag() {
   const router = useRouter();
+  const { user } = useAuth();
+  const { items, changeQty, removeFromCart, total } = useCart();
 
-  if (items.length === 0) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.muted}>Your cart is empty.</Text>
-        <Pressable style={styles.button} onPress={() => router.back()}>
-          <Text style={styles.buttonText}>Browse paintings</Text>
-        </Pressable>
-      </View>
-    );
-  }
-
-  const checkout = () => {
-    if (!user) {
-      Alert.alert("Login required", "Please log in to place your order.");
-      router.push("/login");
-      return;
-    }
-    Alert.alert("Order placed", `Thank you ${user.name || ""}! Total: $${total}`);
-    clearCart();
-    router.back();
+  const review = () => {
+    // reviewing an order requires an account
+    if (!user) router.push("/login");
+    else router.push("/checkout");
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <FlatList
-        data={items}
-        keyExtractor={(i) => i.product._id}
-        contentContainerStyle={{ padding: 12, gap: 10 }}
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Image source={productImage(item.product)} style={styles.thumb} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name} numberOfLines={1}>
-                {item.product.name}
-              </Text>
-              <Text style={styles.price}>${item.product.price * item.qty}</Text>
-              <View style={styles.qtyRow}>
-                <Pressable
-                  style={styles.qtyBtn}
-                  onPress={() => changeQty(item.product._id, -1)}
-                >
-                  <Text style={styles.qtyText}>-</Text>
-                </Pressable>
-                <Text style={styles.qty}>{item.qty}</Text>
-                <Pressable
-                  style={styles.qtyBtn}
-                  onPress={() => changeQty(item.product._id, 1)}
-                >
-                  <Text style={styles.qtyText}>+</Text>
-                </Pressable>
-                <Pressable onPress={() => removeFromCart(item.product._id)}>
-                  <Text style={styles.remove}>Remove</Text>
-                </Pressable>
-              </View>
-            </View>
-          </View>
-        )}
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 20, gap: 22 }}
+    >
+      <ScreenTitle
+        eyebrow="Your selection"
+        title="Shopping bag"
+        subtitle="A place for the pieces you're ready to bring home."
       />
-      <View style={styles.footer}>
-        <Text style={styles.total}>Total: ${total}</Text>
-        <Pressable style={styles.button} onPress={checkout}>
-          <Text style={styles.buttonText}>Checkout</Text>
-        </Pressable>
-      </View>
-    </View>
+
+      {items.length === 0 ? (
+        <EmptyState
+          icon="shopping-bag"
+          title="Your bag is empty"
+          text="Explore the gallery to find an original that feels right for your space."
+          buttonLabel="Browse artworks"
+          onPress={() => router.navigate("/")}
+        />
+      ) : (
+        <>
+          <Card>
+            {items.map((item, i) => (
+              <View key={item.product._id}>
+                {i > 0 ? <Divider /> : null}
+                <View style={s.row}>
+                  <Frame product={item.product} style={{ width: 66 }} />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.name} numberOfLines={2}>
+                      {item.product.name}
+                    </Text>
+                    <Text style={s.price}>{formatPrice(item.product.price * item.qty)}</Text>
+                    <View style={s.qtyRow}>
+                      <Pressable style={s.qtyBtn} onPress={() => changeQty(item.product._id, -1)}>
+                        <Text style={s.qtyText}>-</Text>
+                      </Pressable>
+                      <Text style={s.qty}>{item.qty}</Text>
+                      <Pressable style={s.qtyBtn} onPress={() => changeQty(item.product._id, 1)}>
+                        <Text style={s.qtyText}>+</Text>
+                      </Pressable>
+                      <Pressable onPress={() => removeFromCart(item.product._id)}>
+                        <Text style={s.remove}>Remove</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            ))}
+            <Divider />
+            <View style={s.totalRow}>
+              <Text style={s.totalLabel}>Subtotal</Text>
+              <Text style={s.totalValue}>{formatPrice(total)}</Text>
+            </View>
+          </Card>
+
+          <GoldButton label="Review order" icon="arrow-right" onPress={review} />
+        </>
+      )}
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
-  muted: { color: "#9fb0d9", fontSize: 16 },
-  row: {
-    flexDirection: "row",
-    gap: 12,
-    backgroundColor: "#13204f",
-    borderRadius: 10,
-    padding: 10,
-  },
-  thumb: { width: 80, height: 80, borderWidth: 2, borderColor: "#c9a24a" },
-  name: { color: "#fff", fontWeight: "bold", fontSize: 15 },
-  price: { color: "#f5c451", fontWeight: "bold", marginTop: 2 },
-  qtyRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
+const s = StyleSheet.create({
+  row: { flexDirection: "row", gap: 14, padding: 14, alignItems: "center" },
+  name: { color: colors.cream, fontFamily: fonts.serif, fontSize: 24, lineHeight: 26 },
+  price: { color: colors.gold, fontFamily: fonts.sansMedium, fontSize: 14 },
+  qtyRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 6 },
   qtyBtn: {
-    backgroundColor: "#f5c451",
     width: 28,
     height: 28,
-    borderRadius: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bar,
     alignItems: "center",
     justifyContent: "center",
   },
-  qtyText: { color: "#0b1437", fontWeight: "bold", fontSize: 16 },
-  qty: { color: "#fff", fontSize: 16 },
-  remove: { color: "#ff8080", marginLeft: 8 },
-  footer: { padding: 16, borderTopWidth: 1, borderTopColor: "#22306a", gap: 10 },
-  total: { color: "#fff", fontSize: 20, fontWeight: "bold" },
-  button: {
-    backgroundColor: "#f5c451",
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 10,
+  qtyText: { color: colors.gold, fontFamily: fonts.sansBold, fontSize: 16 },
+  qty: { color: colors.cream, fontFamily: fonts.sansMedium, fontSize: 15 },
+  remove: { color: colors.muted, fontFamily: fonts.sans, fontSize: 13, marginLeft: 6 },
+  totalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    padding: 16,
   },
-  buttonText: { color: "#0b1437", fontWeight: "bold", fontSize: 16 },
+  totalLabel: { color: colors.cream, fontFamily: fonts.sans, fontSize: 15 },
+  totalValue: { color: colors.gold, fontFamily: fonts.serifBold, fontSize: 24 },
 });

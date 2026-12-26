@@ -1,109 +1,87 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { fetchProducts, getErrorMessage } from "../api";
-import { imageSource } from "../config";
+import { ArtCard } from "../components";
+import { useProducts } from "../ProductsContext";
+import { colors, fonts } from "../theme";
+import { heroSource } from "../utils";
 
-function ProductCard({ item }) {
+export default function Home() {
   const router = useRouter();
-  return (
-    <Pressable
-      style={styles.card}
-      onPress={() => router.push(`/product/${item._id}`)}
-    >
-      <View style={styles.frame}>
-        <Image
-          source={imageSource(item.image || item.imageUrl || item.img)}
-          style={styles.image}
-          resizeMode="cover"
+  const { products, loading, refreshing, error, reload } = useProducts();
+
+  const header = (
+    <View>
+      <View style={{ height: 190 }}>
+        <Image source={heroSource} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <LinearGradient
+          colors={["transparent", colors.bg]}
+          style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 110 }}
         />
       </View>
-      <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
-      {item.artist ? (
-        <Text style={styles.artist} numberOfLines={1}>{item.artist}</Text>
-      ) : null}
-      <Text style={styles.price}>${item.price}</Text>
-    </Pressable>
+      <View style={{ marginTop: 6, marginBottom: 26, gap: 12 }}>
+        <Text style={s.hero}>For the love of something real.</Text>
+        <Text style={s.sub}>Art that moves you. Masterpieces for your walls.</Text>
+      </View>
+    </View>
   );
-}
 
-export default function ProductsScreen() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState(null);
-
-  const load = useCallback(async (isRefresh = false) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchProducts();
-      setProducts(data);
-    } catch (e) {
-      setError(getErrorMessage(e));
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#f5c451" />
-        <Text style={styles.muted}>Loading paintings...</Text>
-      </View>
-    );
-  }
-
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.error}>{error}</Text>
-        <Pressable style={styles.button} onPress={() => load()}>
-          <Text style={styles.buttonText}>Retry</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  const footer = loading ? (
+    <View style={s.state}>
+      <ActivityIndicator size="large" color={colors.gold} />
+      <Text style={s.muted}>Loading the gallery...</Text>
+    </View>
+  ) : error ? (
+    <View style={s.state}>
+      <Text style={s.error}>{error}</Text>
+      <Pressable style={s.retry} onPress={() => reload()}>
+        <Text style={s.retryText}>Retry</Text>
+      </Pressable>
+    </View>
+  ) : null;
 
   return (
-    <FlatList
-      data={products}
-      keyExtractor={(item) => item._id}
-      numColumns={2}
-      columnWrapperStyle={{ gap: 12 }}
-      contentContainerStyle={{ padding: 12, gap: 12 }}
-      renderItem={({ item }) => <ProductCard item={item} />}
-      refreshing={refreshing}
-      onRefresh={() => load(true)}
-      ListEmptyComponent={<Text style={styles.muted}>No paintings found.</Text>}
-    />
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <FlatList
+        data={loading || error ? [] : products}
+        keyExtractor={(item) => item._id}
+        numColumns={2}
+        columnWrapperStyle={{ gap: 14, paddingHorizontal: 20 }}
+        contentContainerStyle={{ paddingBottom: 30, gap: 22 }}
+        ListHeaderComponent={header}
+        ListFooterComponent={footer}
+        renderItem={({ item, index }) => (
+          <ArtCard
+            product={item}
+            number={index + 1}
+            onPress={() => router.push(`/product/${item._id}`)}
+          />
+        )}
+        refreshing={refreshing}
+        onRefresh={() => reload(true)}
+      />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 },
-  muted: { color: "#9fb0d9", textAlign: "center" },
-  error: { color: "#ff8080", textAlign: "center", fontSize: 15 },
-  button: { backgroundColor: "#f5c451", paddingHorizontal: 24, paddingVertical: 10, borderRadius: 8 },
-  buttonText: { color: "#0b1437", fontWeight: "bold" },
-  card: { flex: 1, backgroundColor: "#13204f", borderRadius: 10, padding: 10 },
-  frame: { borderWidth: 3, borderColor: "#c9a24a", padding: 3, marginBottom: 8, backgroundColor: "#000" },
-  image: { width: "100%", aspectRatio: 1 },
-  name: { color: "#fff", fontWeight: "bold", fontSize: 14 },
-  artist: { color: "#9fb0d9", fontSize: 12, marginTop: 2 },
-  price: { color: "#f5c451", fontWeight: "bold", marginTop: 4 },
+const s = StyleSheet.create({
+  hero: {
+    color: colors.cream,
+    fontFamily: fonts.serif,
+    fontSize: 46,
+    lineHeight: 48,
+    paddingHorizontal: 24,
+  },
+  sub: {
+    color: colors.text,
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    lineHeight: 21,
+    paddingHorizontal: 24,
+  },
+  state: { alignItems: "center", gap: 12, padding: 24 },
+  muted: { color: colors.muted, fontFamily: fonts.sans },
+  error: { color: colors.danger, fontFamily: fonts.sans, textAlign: "center" },
+  retry: { backgroundColor: colors.gold, borderRadius: 10, paddingHorizontal: 24, paddingVertical: 10 },
+  retryText: { color: colors.onGold, fontFamily: fonts.sansMedium },
 });

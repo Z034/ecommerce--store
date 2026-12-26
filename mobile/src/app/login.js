@@ -1,11 +1,13 @@
-import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
+import { GoldButton, ScreenTitle } from "../components";
 import { useAuth } from "../AuthContext";
 import { getErrorMessage } from "../api";
+import { colors, fonts } from "../theme";
 
 export default function LoginScreen() {
-  const { user, login, register, logout } = useAuth();
+  const { user, login, register } = useAuth();
   const router = useRouter();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
@@ -14,23 +16,10 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  if (user) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Signed in</Text>
-        <Text style={styles.muted}>{user.name || user.email}</Text>
-        <Pressable
-          style={styles.button}
-          onPress={async () => {
-            await logout();
-            router.back();
-          }}
-        >
-          <Text style={styles.buttonText}>Log out</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  // once signed in, leave this screen
+  useEffect(() => {
+    if (user) router.canGoBack() ? router.back() : router.replace("/");
+  }, [user]);
 
   const submit = async () => {
     setError(null);
@@ -42,7 +31,6 @@ export default function LoginScreen() {
     try {
       if (mode === "login") await login(email.trim(), password);
       else await register(name.trim(), email.trim(), password);
-      router.back();
     } catch (e) {
       setError(getErrorMessage(e));
     } finally {
@@ -50,43 +38,89 @@ export default function LoginScreen() {
     }
   };
 
+  const isLogin = mode === "login";
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{mode === "login" ? "Log in" : "Create account"}</Text>
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 20, gap: 16 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <ScreenTitle
+        eyebrow="Your Starry Gallery"
+        title={isLogin ? "Welcome back" : "Create account"}
+        subtitle={
+          isLogin
+            ? "Sign in to see your collector account."
+            : "Join to save pieces and review your bag."
+        }
+      />
 
-      {mode === "register" && (
-        <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#7d8bb5"
-          value={name} onChangeText={setName} />
-      )}
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#7d8bb5"
-        autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#7d8bb5"
-        secureTextEntry value={password} onChangeText={setPassword} />
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <Pressable style={styles.button} onPress={submit} disabled={loading}>
-        {loading ? <ActivityIndicator color="#0b1437" /> : (
-          <Text style={styles.buttonText}>{mode === "login" ? "Log in" : "Register"}</Text>
+      <View style={{ gap: 12, marginTop: 8 }}>
+        {!isLogin && (
+          <TextInput
+            style={s.input}
+            placeholder="Name"
+            placeholderTextColor={colors.muted}
+            value={name}
+            onChangeText={setName}
+          />
         )}
-      </Pressable>
+        <TextInput
+          style={s.input}
+          placeholder="Email"
+          placeholderTextColor={colors.muted}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <TextInput
+          style={s.input}
+          placeholder="Password"
+          placeholderTextColor={colors.muted}
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+      </View>
 
-      <Pressable onPress={() => { setError(null); setMode(mode === "login" ? "register" : "login"); }}>
-        <Text style={styles.link}>
-          {mode === "login" ? "No account? Register" : "Already have an account? Log in"}
+      {error ? <Text style={s.error}>{error}</Text> : null}
+
+      <GoldButton label={isLogin ? "Sign in" : "Register"} onPress={submit} loading={loading} />
+
+      <Pressable
+        onPress={() => {
+          setError(null);
+          setMode(isLogin ? "register" : "login");
+        }}
+      >
+        <Text style={s.link}>
+          {isLogin ? "No account yet? Register" : "Already have an account? Sign in"}
         </Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: "center", gap: 12 },
-  title: { color: "#f5c451", fontSize: 26, fontWeight: "bold", marginBottom: 8 },
-  muted: { color: "#9fb0d9", fontSize: 16 },
-  input: { backgroundColor: "#13204f", color: "#fff", borderRadius: 8, padding: 12, fontSize: 16 },
-  error: { color: "#ff8080" },
-  button: { backgroundColor: "#f5c451", padding: 14, borderRadius: 10, alignItems: "center", marginTop: 4 },
-  buttonText: { color: "#0b1437", fontWeight: "bold", fontSize: 16 },
-  link: { color: "#9fb0d9", textAlign: "center", marginTop: 8 },
+const s = StyleSheet.create({
+  input: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    color: colors.cream,
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  error: { color: colors.danger, fontFamily: fonts.sans, fontSize: 14 },
+  link: {
+    color: colors.muted,
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 4,
+  },
 });
