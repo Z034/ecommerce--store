@@ -18,9 +18,9 @@ export function Frame({ product, style }) {
   );
 }
 
-export function ArtCard({ product, onPress }) {
+export function ArtCard({ product, onPress, width }) {
   return (
-    <Pressable style={{ flex: 1 }} onPress={onPress}>
+    <Pressable style={{ width }} onPress={onPress}>
       <View style={s.artBox}>
         <Frame product={product} style={{ width: "78%" }} />
       </View>

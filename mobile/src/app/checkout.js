@@ -42,13 +42,6 @@ export default function Checkout() {
             <Text style={s.totalValue}>{formatPrice(total)}</Text>
           </View>
         </Card>
-
-        <Card style={{ padding: 16, gap: 8, backgroundColor: colors.cardDeep }}>
-          <Eyebrow style={{ fontSize: 10 }}>Order preview</Eyebrow>
-          <Text style={s.note}>
-            This is a prototype. No payment is collected and no order is placed.
-          </Text>
-        </Card>
       </ScrollView>
 
       <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>

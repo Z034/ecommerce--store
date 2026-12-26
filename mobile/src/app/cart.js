@@ -1,6 +1,14 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Card, Divider, EmptyState, Frame, GoldButton, ScreenTitle } from "../components";
+import {
+  Card,
+  Divider,
+  EmptyState,
+  Frame,
+  GoldButton,
+  OutlineButton,
+  ScreenTitle,
+} from "../components";
 import { useAuth } from "../AuthContext";
 import { useCart } from "../CartContext";
 import { colors, fonts } from "../theme";
@@ -9,12 +17,24 @@ import { formatPrice } from "../utils";
 export default function Bag() {
   const router = useRouter();
   const { user } = useAuth();
-  const { items, changeQty, removeFromCart, total } = useCart();
+  const { items, changeQty, removeFromCart, clearCart, total } = useCart();
 
-  const review = () => {
-    // reviewing an order requires an account
-    if (!user) router.push("/login");
-    else router.push("/checkout");
+  const checkout = () => {
+    // checking out requires an account
+    if (!user) {
+      Alert.alert("Sign in required", "Please sign in to check out.");
+      router.push("/login");
+      return;
+    }
+    Alert.alert("Order placed", `Thank you ${user.name || ""}! Your total is ${formatPrice(total)}.`);
+    clearCart();
+  };
+
+  const confirmClear = () => {
+    Alert.alert("Clear cart", "Remove all artworks from your bag?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Clear", style: "destructive", onPress: clearCart },
+    ]);
   };
 
   return (
@@ -72,7 +92,10 @@ export default function Bag() {
             </View>
           </Card>
 
-          <GoldButton label="Review order" icon="arrow-right" onPress={review} />
+          <View style={{ gap: 12 }}>
+            <GoldButton label="Check out" icon="arrow-right" onPress={checkout} />
+            <OutlineButton label="Clear cart" onPress={confirmClear} />
+          </View>
         </>
       )}
     </ScrollView>

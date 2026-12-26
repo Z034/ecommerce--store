@@ -1,4 +1,13 @@
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ArtCard } from "../components";
@@ -8,7 +17,10 @@ import { heroSource } from "../utils";
 
 export default function Home() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { products, loading, refreshing, error, reload } = useProducts();
+
+  const cardWidth = (width - 40 - 14) / 2;
 
   const header = (
     <View>
@@ -50,10 +62,10 @@ export default function Home() {
         contentContainerStyle={{ paddingBottom: 30, gap: 22 }}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <ArtCard
             product={item}
-            number={index + 1}
+            width={cardWidth}
             onPress={() => router.push(`/product/${item._id}`)}
           />
         )}

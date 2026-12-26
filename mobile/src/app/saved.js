@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { ArtCard, EmptyState, ScreenTitle } from "../components";
 import { useFavorites } from "../FavoritesContext";
@@ -7,12 +7,14 @@ import { colors } from "../theme";
 
 export default function Saved() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { products } = useProducts();
   const { ids } = useFavorites();
 
-  const saved = products
-    .map((p, index) => ({ product: p, number: index + 1 }))
-    .filter((x) => ids.includes(x.product._id));
+  // same card size whether there is one saved piece or many
+  const cardWidth = (width - 40 - 14) / 2;
+
+  const saved = products.filter((p) => ids.includes(p._id));
 
   const header = (
     <View style={{ gap: 22, marginBottom: 22 }}>
@@ -37,16 +39,16 @@ export default function Saved() {
     <View style={s.screen}>
       <FlatList
         data={saved}
-        keyExtractor={(x) => x.product._id}
+        keyExtractor={(p) => p._id}
         numColumns={2}
         columnWrapperStyle={{ gap: 14 }}
         contentContainerStyle={{ padding: 20, gap: 22 }}
         ListHeaderComponent={header}
         renderItem={({ item }) => (
           <ArtCard
-            product={item.product}
-            number={item.number}
-            onPress={() => router.push(`/product/${item.product._id}`)}
+            product={item}
+            width={cardWidth}
+            onPress={() => router.push(`/product/${item._id}`)}
           />
         )}
       />
